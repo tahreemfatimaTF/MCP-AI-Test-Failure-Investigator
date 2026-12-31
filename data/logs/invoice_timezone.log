@@ -1,0 +1,6 @@
+[SYNTHETIC] suite=billing-unit test=test_invoice_due_date run=3310
+23:41:07.100 INFO  runner timezone TZ=UTC, developer baseline TZ=America/New_York
+23:41:07.132 INFO  invoice created with datetime.now() (naive datetime)
+23:41:07.140 ERROR AssertionError: due date mismatch: expected 2026-03-14, got 2026-03-15
+23:41:07.141 FAIL  test_invoice_due_date
+23:41:07.200 INFO  test passed on the 14:00 UTC run, failed on the 23:41 UTC run

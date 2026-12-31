@@ -1,0 +1,8 @@
+[SYNTHETIC] suite=web-ui test=test_login_redirect run=2077
+09:02:11.004 INFO  chrome session started headless=true
+09:02:12.230 INFO  located button#sign-in
+09:02:12.244 INFO  page fetched /api/session, login form re-rendered
+09:02:12.251 INFO  clicking cached reference to button#sign-in
+09:02:12.260 ERROR StaleElementReferenceException: stale element reference: element is not attached to the page document
+09:02:12.262 FAIL  test_login_redirect - click on button#sign-in did not complete
+09:02:12.900 INFO  retry 1 passed, retry 2 failed with the same exception

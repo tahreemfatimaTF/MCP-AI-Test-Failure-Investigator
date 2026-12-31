@@ -1,0 +1,26 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+.scan-denylist
+
+# Never publish real test artefacts, credentials or MCP client configuration
+trace*.zip
+*.har
+playwright-report/
+test-results/
+*.png
+*.jpg
+*.jpeg
+*.webm
+*.pem
+*.key
+.env.*
+mcp.json
+.mcp.json
+mcp_config*.json
+claude_desktop_config.json
+.vscode/
+.claude/
+.streamlit/secrets.toml

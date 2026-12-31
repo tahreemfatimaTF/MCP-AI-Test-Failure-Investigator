@@ -1,0 +1,9 @@
+[SYNTHETIC] suite=checkout-api test=test_parallel_checkout run=1042
+10:14:02.110 INFO  starting 24 parallel checkout workers
+10:14:02.391 INFO  db pool initialised size=5 max_overflow=0 pool_timeout=30s
+10:14:03.007 WARN  db pool checked_out=5 waiting=11
+10:14:18.440 WARN  connection held 15.2s by test_refund_flow (session not closed)
+10:14:33.012 ERROR sqlalchemy.exc.TimeoutError: QueuePool limit of size 5 overflow 0 reached, connection timed out, timeout 30.00
+10:14:33.015 ERROR POST /api/checkout returned 500, expected 201
+10:14:33.020 FAIL  test_parallel_checkout - AssertionError: assert 500 == 201
+10:14:33.300 INFO  same test passes when run alone (0.8s)

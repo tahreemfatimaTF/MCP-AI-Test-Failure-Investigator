@@ -1,0 +1,204 @@
+{
+  "recorded_at": "2026-12-31T08:41:56+00:00",
+  "runs": [
+    {
+      "log_id": "checkout_pool_timeout",
+      "model": "gemma3:4b",
+      "analysis": {
+        "summary": "The test `test_parallel_checkout` failed due to a database connection pool exhaustion, resulting in a 500 error. This was likely caused by a combination of too many parallel workers and sessions not being properly closed.",
+        "likely_causes": [
+          {
+            "cause": "Database connection pool exhaustion",
+            "confidence": "high",
+            "evidence_refs": [
+              "L6",
+              "L4",
+              "L5"
+            ]
+          },
+          {
+            "cause": "Sessions not closed",
+            "confidence": "high",
+            "evidence_refs": [
+              "L5",
+              "KB-001"
+            ]
+          }
+        ],
+        "recommended_fixes": [
+          "Implement session teardown in the test fixture or use a context manager to ensure all database sessions are closed after each test.",
+          "Increase the size of the database connection pool to accommodate the number of parallel workers. Alternatively, reduce the level of parallelism to avoid exceeding the pool's capacity."
+        ],
+        "rejected_refs": []
+      },
+      "evidence": {
+        "log_id": "checkout_pool_timeout",
+        "lines": [
+          {
+            "ref": "L1",
+            "text": "[SYNTHETIC] suite=checkout-api test=test_parallel_checkout run=1042"
+          },
+          {
+            "ref": "L2",
+            "text": "10:14:02.110 INFO  starting 24 parallel checkout workers"
+          },
+          {
+            "ref": "L3",
+            "text": "10:14:02.391 INFO  db pool initialised size=5 max_overflow=0 pool_timeout=30s"
+          },
+          {
+            "ref": "L4",
+            "text": "10:14:03.007 WARN  db pool checked_out=5 waiting=11"
+          },
+          {
+            "ref": "L5",
+            "text": "10:14:18.440 WARN  connection held 15.2s by test_refund_flow (session not closed)"
+          },
+          {
+            "ref": "L6",
+            "text": "10:14:33.012 ERROR sqlalchemy.exc.TimeoutError: QueuePool limit of size 5 overflow 0 reached, connection timed out, timeout 30.00"
+          },
+          {
+            "ref": "L7",
+            "text": "10:14:33.015 ERROR POST /api/checkout returned 500, expected 201"
+          },
+          {
+            "ref": "L8",
+            "text": "10:14:33.020 FAIL  test_parallel_checkout - AssertionError: assert 500 == 201"
+          },
+          {
+            "ref": "L9",
+            "text": "10:14:33.300 INFO  same test passes when run alone (0.8s)"
+          }
+        ],
+        "articles": [
+          {
+            "id": "KB-001",
+            "title": "Database connection pool exhaustion",
+            "symptoms": "QueuePool limit reached, connection timed out, pool checked_out equals size, waiting workers, 500 under parallel load",
+            "cause": "Concurrent workers need more connections than the pool allows, often made worse by sessions that are never closed.",
+            "fix": "Close sessions in fixture teardown or a context manager, then size the pool to match worker count or reduce test parallelism.",
+            "score": 13
+          },
+          {
+            "id": "KB-004",
+            "title": "Shared state between tests",
+            "symptoms": "passes when run alone, fails in suite, order dependent, leftover rows, fixture leak",
+            "cause": "One test leaves state or resources behind that affect another test.",
+            "fix": "Isolate data per test and release every resource in fixture teardown.",
+            "score": 4
+          }
+        ],
+        "trace": [
+          {
+            "tool": "get_failure_log",
+            "ms": 68.8,
+            "ok": true
+          },
+          {
+            "tool": "search_knowledge_base",
+            "ms": 4.9,
+            "ok": true
+          }
+        ]
+      },
+      "timing": {
+        "mcp_seconds": 1.47,
+        "llm_seconds": 33.08,
+        "total_seconds": 34.55
+      }
+    },
+    {
+      "log_id": "login_stale_element",
+      "model": "gemma3:4b",
+      "analysis": {
+        "summary": "The test failed due to a StaleElementReferenceException. This occurred because the login form was re-rendered after the initial button element was located, causing the cached reference to become invalid. The test needs to re-locate the button before clicking and use an explicit wait.",
+        "likely_causes": [
+          {
+            "cause": "StaleElementReferenceException",
+            "confidence": "high",
+            "evidence_refs": [
+              "L6"
+            ]
+          },
+          {
+            "cause": "Page re-render",
+            "confidence": "high",
+            "evidence_refs": [
+              "L4"
+            ]
+          }
+        ],
+        "recommended_fixes": [
+          "Locate the button#sign-in element again immediately before clicking.",
+          "Implement an explicit wait to ensure the re-rendered form is fully loaded before attempting the click."
+        ],
+        "rejected_refs": []
+      },
+      "evidence": {
+        "log_id": "login_stale_element",
+        "lines": [
+          {
+            "ref": "L1",
+            "text": "[SYNTHETIC] suite=web-ui test=test_login_redirect run=2077"
+          },
+          {
+            "ref": "L2",
+            "text": "09:02:11.004 INFO  chrome session started headless=true"
+          },
+          {
+            "ref": "L3",
+            "text": "09:02:12.230 INFO  located button#sign-in"
+          },
+          {
+            "ref": "L4",
+            "text": "09:02:12.244 INFO  page fetched /api/session, login form re-rendered"
+          },
+          {
+            "ref": "L5",
+            "text": "09:02:12.251 INFO  clicking cached reference to button#sign-in"
+          },
+          {
+            "ref": "L6",
+            "text": "09:02:12.260 ERROR StaleElementReferenceException: stale element reference: element is not attached to the page document"
+          },
+          {
+            "ref": "L7",
+            "text": "09:02:12.262 FAIL  test_login_redirect - click on button#sign-in did not complete"
+          },
+          {
+            "ref": "L8",
+            "text": "09:02:12.900 INFO  retry 1 passed, retry 2 failed with the same exception"
+          }
+        ],
+        "articles": [
+          {
+            "id": "KB-002",
+            "title": "Stale element reference in UI tests",
+            "symptoms": "StaleElementReferenceException, element not attached to page document, re-rendered DOM, cached element reference",
+            "cause": "The page re-rendered after the element was located, so the cached reference points to a removed DOM node.",
+            "fix": "Locate the element again immediately before clicking and use an explicit wait for the re-render to finish. Avoid caching element references.",
+            "score": 9
+          }
+        ],
+        "trace": [
+          {
+            "tool": "get_failure_log",
+            "ms": 6.5,
+            "ok": true
+          },
+          {
+            "tool": "search_knowledge_base",
+            "ms": 3.2,
+            "ok": true
+          }
+        ]
+      },
+      "timing": {
+        "mcp_seconds": 1.28,
+        "llm_seconds": 26.71,
+        "total_seconds": 27.99
+      }
+    }
+  ]
+}
